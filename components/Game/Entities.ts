@@ -28,6 +28,9 @@ export const restart = () => {
         density: 0.005 // Heavier to swing more realistically
     });
 
+    // Lock magnet rotation - prevents tilting while suspended
+    Matter.Body.setInertia(magnetBody, Infinity);
+
     // 3. Rope-like Cable - Uses LOWER stiffness for swaying effect
     // Stiffness < 1 allows stretching and bouncing like a rope
     let cableConstraint = Matter.Constraint.create({

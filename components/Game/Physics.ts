@@ -10,6 +10,12 @@ const MIN_CABLE_LENGTH = 50;
 const MAX_CABLE_LENGTH = height - 150;
 const MAGNET_RANGE = 80; // How close the magnet needs to be to attract
 
+// Cable stiffness values - stiffer when loaded to reduce oscillation
+const DEFAULT_CABLE_STIFFNESS = 0.02;
+const DEFAULT_CABLE_DAMPING = 0.05;
+const LOADED_CABLE_STIFFNESS = 0.15;  // More rigid under load
+const LOADED_CABLE_DAMPING = 0.25;    // Faster oscillation decay
+
 // Track previous toggle state to detect button press
 let previousMagnetToggle = false;
 
@@ -105,6 +111,10 @@ const Physics = (entities: any, { time, events }: any) => {
                 Matter.World.add(world, grabConstraint);
                 entities.magnet.grabConstraint = grabConstraint;
                 entities.magnet.grabbedBlock = blockKey;
+
+                // Stiffen the cable when carrying a load
+                cableConstraint.stiffness = LOADED_CABLE_STIFFNESS;
+                cableConstraint.damping = LOADED_CABLE_DAMPING;
                 break;
             }
         }
@@ -124,6 +134,10 @@ const Physics = (entities: any, { time, events }: any) => {
         entities.magnet.grabConstraint = null;
         entities.magnet.grabbedBlock = null;
         entities.magnet.originalInertia = null;
+
+        // Restore cable to default (rope-like) behavior
+        cableConstraint.stiffness = DEFAULT_CABLE_STIFFNESS;
+        cableConstraint.damping = DEFAULT_CABLE_DAMPING;
     }
 
     // Update physics engine
