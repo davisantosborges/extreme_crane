@@ -5,7 +5,7 @@ import BlockRenderer from "./Renderers/Block";
 const { width, height } = Dimensions.get("window");
 
 // Game constants
-const FLOOR_Y = height - 100;
+const FLOOR_Y = height - 220; // Match Entities.ts floor position
 const DROP_ZONE_LEFT = width / 2 - 75;
 const DROP_ZONE_RIGHT = width / 2 + 75;
 const SPAWN_X = 60; // Left side of screen
@@ -14,6 +14,7 @@ const SPAWN_Y = 150; // Near top
 let blockIdCounter = 0;
 let currentBlockId: string | null = null;
 let blockWasHeld = false; // Track if block was ever grabbed
+let blockIsCurrentlyHeld = false; // Track if block is currently being held
 let settlementTimer = 0; // Timer to check if block has settled
 let placedBlocks: Set<string> = new Set(); // Track blocks that are part of the stack
 let outsideDropZoneTimer = 0; // Timer for block settling outside drop zone
@@ -43,8 +44,19 @@ const GameLogic = (entities: any, { dispatch, time }: any) => {
     const distanceToBlock = Math.abs(magnetBody.position.x - blockBody.position.x) +
         Math.abs(magnetBody.position.y - blockBody.position.y);
 
-    if (magnetEngaged && distanceToBlock < 100) {
+    const isNearMagnet = magnetEngaged && distanceToBlock < 100;
+
+    // Detect grab event (transition from not held to held)
+    if (isNearMagnet && !blockIsCurrentlyHeld) {
+        blockIsCurrentlyHeld = true;
         blockWasHeld = true;
+        dispatch({ type: "block_grabbed" });
+    }
+
+    // Detect drop event (transition from held to not held)
+    if (blockIsCurrentlyHeld && !magnetEngaged) {
+        blockIsCurrentlyHeld = false;
+        dispatch({ type: "block_dropped" });
     }
 
     // ===== CHECK BLOCK POSITION =====
@@ -161,6 +173,7 @@ export const resetGameLogic = () => {
     blockIdCounter = 0;
     currentBlockId = null;
     blockWasHeld = false;
+    blockIsCurrentlyHeld = false;
     settlementTimer = 0;
     placedBlocks.clear();
     outsideDropZoneTimer = 0;

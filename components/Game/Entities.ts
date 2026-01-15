@@ -39,8 +39,10 @@ export const restart = () => {
         render: { visible: false }
     });
 
-    // 4. Floor
-    let floor = Matter.Bodies.rectangle(width / 2, height - 100, width, 50, {
+    // 4. Floor - positioned well above the control panel
+    // Larger offset = higher on screen
+    const FLOOR_Y = height - 220;
+    let floor = Matter.Bodies.rectangle(width / 2, FLOOR_Y, width, 30, {
         isStatic: true,
         label: "Floor",
         friction: 0.9
